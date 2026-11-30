@@ -2,7 +2,15 @@
 
 A native Swift and AppKit menu bar app for Boat on macOS 13+. See wallet balance, daily compute time, rolling start limits, active machines and saved snapshots. Copy sandbox or snapshot identifiers, open a desktop or stop a running sandbox from its submenu.
 
-Install the Boat CLI and run `boat login`. With Swift 5.9 or newer, build the app on your Mac:
+
+![Boat Menubar menu preview showing the wallet, start limits, and running sandboxes](assets/menu-preview.png)
+Install the Boat CLI and run `boat login`. Install Boat Menubar on Intel or Apple silicon with:
+
+```sh
+curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash
+```
+
+To build from source:
 
 ```sh
 ./scripts/build-app.sh
@@ -12,3 +20,7 @@ open "dist/Boat Menubar.app"
 The app uses the local CLI session and requires no additional API key. The website and ZueDocs guides live under `docs/`.
 
 [Installation and menu guide](https://boat-menubar.ashray.xyz/docs) · [Apache 2.0 license](LICENSE)
+
+## Publishing a release
+
+Increase both bundle versions in `Resources/Info.plist`, build the app, and run `scripts/package-release.sh` with `SPARKLE_BIN` pointing to the matching Sparkle release’s bin directory. The packaging script uses the maintainer’s Ed25519 signing key at `~/.config/boat-menubar-release/ed25519` (override with `BOAT_MENUBAR_SIGNING_KEY`). Deploy the resulting `docs/public/releases` files together and attach the versioned tarball and checksum to the matching GitHub release.

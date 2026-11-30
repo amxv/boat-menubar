@@ -1,6 +1,5 @@
 ---
-import "@fontsource-variable/geist/index.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "../styles/landing.css";
 const meters = [["Last 24 hours", 78, 200], ["Last hour", 25, 60], ["Last minute", 1, 12]] as const;
@@ -26,14 +25,14 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
       <div class="intro">
         <p class="platform"><i></i> MACOS UTILITY</p>
         <h1>Boat, in your<br /><em>menu bar.</em></h1>
-        <p class="lede">Your wallet, start limits, and running sandboxes. One click from anywhere on your Mac.</p>
-        <a class="primary" href="/docs/quickstart">Install on macOS <b>↗</b></a>
+        <p class="lede">See your wallet balance in the menu bar. Click for start limits, running sandboxes, and saved snapshots.</p>
+        <div class="install"><code>curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash</code><button type="button" aria-label="Copy install command">Copy</button></div>
         <p class="require">macOS 13+ <span>/</span> Uses your Boat CLI login</p>
       </div>
       <figure>
         <div class="desktop">
           <pre aria-hidden="true">{surface}</pre>
-          <div class="osbar"><strong>Finder</strong><span class="osright"><img src="/favicon.svg" alt="" /> ◧ &nbsp; 09:41</span></div>
+          <div class="osbar"><strong>Finder</strong><span class="osright"><img src="/favicon.svg" alt="" /> $24.80 &nbsp; 09:41</span></div>
           <div class="menu">
             <div class="wallet"><span>Wallet</span><strong>$24.80</strong></div>
             <div class="rule"></div><small>Sandbox starts</small>
@@ -54,5 +53,15 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
     </section>
   </main>
   <footer><span>Boat Menubar</span><a href="/docs/menu">Menu guide ↗</a><span>Apache 2.0</span></footer>
+  <script>
+    const button = document.querySelector<HTMLButtonElement>(".install button");
+    button?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.previousElementSibling!.textContent!.trim());
+        button.textContent = "Copied";
+      } catch { button.textContent = "Select to copy"; }
+      setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    });
+  </script>
 </body>
 </html>

@@ -7,9 +7,9 @@ category: Guides
 
 ## Account usage
 
-The wallet shows your Boat balance in USD. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
+The menu bar shows your Boat balance in USD next to the sailboat. An asterisk marks a cached balance when the last refresh failed. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
 
-The app fetches data at launch, approximately once a minute, and when you open the menu after eight seconds. Choose **Refresh** for another reading. Open the menu again to see the latest reading while a submenu was in use. A failed refresh leaves the previous values visible alongside an error.
+The app fetches data at launch and every minute by default. Choose **Refresh Interval** to change the interval from 15 seconds to 15 minutes. Your choice persists across launches. Opening the menu also refreshes an overdue reading. Choose **Refresh** for another reading. Open the menu again to see the latest reading while a submenu was in use. A failed refresh leaves the previous values visible alongside an error.
 
 ## Running sandboxes
 
@@ -22,3 +22,7 @@ Hover over **Snapshots**, then a snapshot name, to see its machine type, size, s
 ## Authentication
 
 Every account operation uses the installed Boat CLI and its active billing scope. The app reads JSON command output. Boat keeps ownership of its login credentials. No separate API key or scopes are required.
+
+## App updates
+
+Sparkle checks for releases every six hours while Boat Menubar is running. It verifies the feed and update against the app’s embedded signing key, then relaunches with the update once the menu is closed and any sandbox stop finishes. Choose **Check for Updates…** to check immediately.

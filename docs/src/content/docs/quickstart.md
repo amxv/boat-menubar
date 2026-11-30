@@ -1,13 +1,23 @@
 ---
 title: Install on macOS
-description: Build and open the app with your existing Boat CLI login.
+description: Install from Terminal and connect your Boat CLI account.
 order: 1
 category: Start
 ---
 
-## Requirements
+## Install
 
-Boat Menubar runs on macOS 13 Ventura or later. Install the [Boat CLI](https://boat.dev) and sign in from Terminal.
+On macOS 13 or later, run this command in Terminal.
+
+```sh
+curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash
+```
+
+The installer downloads the universal release, verifies its SHA-256 checksum and app signature, installs it in `~/Applications`, and opens it. It works on Intel and Apple silicon Macs without sudo or GitHub credentials. You can [inspect the installer](/install.sh) first.
+
+## Connect Boat
+
+Install the [Boat CLI](https://boat.dev) and sign in from Terminal.
 
 ```sh
 boat login
@@ -15,19 +25,6 @@ boat limits --all
 ```
 
 The app discovers Boat in `~/.local/bin`, Homebrew's bin directory, or its process PATH.
-
-## Install the private release
-
-With access to the private repository and GitHub CLI authentication, download the Apple silicon build.
-
-```sh
-gh release download v0.1.0 --repo amxv/boat-menubar --pattern Boat-Menubar-arm64.zip
-mkdir -p ~/Applications
-ditto -x -k Boat-Menubar-arm64.zip ~/Applications
-open "$HOME/Applications/Boat Menubar.app"
-```
-
-The release is locally signed. For a build made on your Mac, use the source instructions below.
 
 ## Build from source
 

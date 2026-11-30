@@ -1,8 +1,9 @@
 import AppKit
+import Sparkle
 
 @main
 @MainActor
-final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdaterDelegate {
     static func main() {
         let app = NSApplication.shared
         let delegate = BoatMenu()
@@ -20,6 +21,12 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var loading = false
     private var updated: Date?
     private var timer: Timer?
+    private var updater: SPUStandardUpdaterController!
+    private let refreshIntervals = [15, 30, 60, 120, 300, 900]
+    private var refreshInterval: Int {
+        let saved = UserDefaults.standard.integer(forKey: "refreshSeconds")
+        return refreshIntervals.contains(saved) ? saved : 60
+    }
     private var tracking = false
     private var stopping = Set<String>()
     private var sizeMenus = [ObjectIdentifier: String]()
@@ -27,26 +34,72 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var sizes = UserDefaults.standard.dictionary(forKey: "snapshotBytes") as? [String: Int64] ?? [:]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let icon = NSImage(systemSymbolName: "sailboat.fill", accessibilityDescription: "Boat Menubar")
-        icon?.isTemplate = true
-        status.button?.image = icon
+        updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: self, userDriverDelegate: nil)
+        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        status.button?.image = Self.boatIcon()
+        status.button?.imagePosition = .imageLeading
+        status.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        status.button?.title = " …"
         status.button?.toolTip = "Boat Menubar"
         root.delegate = self
         root.autoenablesItems = false
         status.menu = root
         drawMenu()
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+        scheduleRefresh()
+    }
+
+    private static func boatIcon() -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 16), flipped: false) { _ in
+            NSColor.black.setFill()
+            let shape = NSBezierPath()
+            shape.move(to: NSPoint(x: 11, y: 15))
+            shape.line(to: NSPoint(x: 11, y: 6))
+            shape.line(to: NSPoint(x: 3, y: 6))
+            shape.close()
+            shape.move(to: NSPoint(x: 1, y: 4))
+            shape.line(to: NSPoint(x: 17, y: 4))
+            shape.line(to: NSPoint(x: 14, y: 1))
+            shape.line(to: NSPoint(x: 4, y: 1))
+            shape.close()
+            shape.fill()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    private func scheduleRefresh() {
+        timer?.invalidate()
+        let next = Timer(timeInterval: TimeInterval(refreshInterval), repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
+    }
+
+    @objc private func setRefreshInterval(_ sender: NSMenuItem) {
+        guard refreshIntervals.contains(sender.tag) else { return }
+        UserDefaults.standard.set(sender.tag, forKey: "refreshSeconds")
+        scheduleRefresh()
+    }
+
+    func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
+                 immediateInstallationBlock install: @escaping () -> Void) -> Bool {
+        Task { @MainActor in
+            while tracking || !stopping.isEmpty || NSApp.modalWindow != nil {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            install()
+        }
+        return true
     }
 
     func menuWillOpen(_ menu: NSMenu) {
         if menu === root {
             drawMenu()
             tracking = true
-            if updated.map({ Date().timeIntervalSince($0) > 8 }) ?? true { refresh() }
+            if updated.map({ Date().timeIntervalSince($0) >= Double(refreshInterval) }) ?? true { refresh() }
         } else if let id = sizeMenus[ObjectIdentifier(menu)], sizes[id] == nil {
             loadSize(id, into: menu)
         }
@@ -64,6 +117,9 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
             async let f: Void = update("Sandboxes", assign: { self.fleet = $0 }) { try await Boat.read(["list", "--filter", "r"]) }
             async let i: Void = update("Snapshots", assign: { self.inventory = $0 }) { try await Boat.read(["snapshots", "--limit", "1"]) }
             _ = await (a, f, i)
+            let balance = account?.wallet?.balanceDollars?.formatted(.currency(code: "USD"))
+            status.button?.title = " " + (balance ?? "–") + (errors["Account"] != nil && balance != nil ? " *" : "")
+            status.button?.toolTip = errors["Account"] == nil ? "Boat wallet balance" : "Wallet refresh failed. Showing the last available balance."
             loading = false
             updated = Date()
             // Keep a submenu under the pointer stable. Refresh its parent on
@@ -174,6 +230,16 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         root.addItem(.separator())
         item("Refresh", in: root, action: #selector(refresh), symbol: "arrow.clockwise").keyEquivalent = "r"
+        let intervals = submenu("Refresh Interval", in: root, symbol: "clock")
+        for seconds in refreshIntervals {
+            let title = seconds < 60 ? "\(seconds) seconds" : seconds == 60 ? "1 minute" : "\(seconds / 60) minutes"
+            let option = item(title, in: intervals, action: #selector(setRefreshInterval))
+            option.tag = seconds
+            option.state = seconds == refreshInterval ? .on : .off
+        }
+        let check = item("Check for Updates…", in: root, action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)))
+        check.target = updater
+        check.isEnabled = updater.updater.canCheckForUpdates
         item("Quit Boat Menubar", in: root, action: #selector(quit)).keyEquivalent = "q"
     }
 

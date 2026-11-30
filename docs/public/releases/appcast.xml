@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel><title>Boat Menubar updates</title>
+    <item>
+      <title>Boat Menubar 0.2.0</title>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://boat-menubar.ashray.xyz/releases/Boat-Menubar-0.2.0.tgz" length="1085727" type="application/octet-stream" sparkle:edSignature="HtKXAVPPE6lv+ItFzcIYzfIsK+MvD6EmjtvW/2h+YO4PXVbrahKF19Dr+OjSiWxuAzx0rzMuzF2jIN1dRkqsAA=="></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: JzdXs3QrZ2lc7vEzjKvCEK8Ay6w6L9tgRyKSjJj/mNKnN6ITIPWpaIxOYnxuHKloU5Q7622OohAJm6ETPC+xCA==
+length: 952
+-->
