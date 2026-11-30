@@ -1,0 +1,11 @@
+.git
+.env*
+.build
+dist
+tmp
+Sources
+Resources
+scripts
+docs/node_modules
+docs/.astro
+docs/dist

@@ -1,0 +1,244 @@
+import AppKit
+
+@main
+@MainActor
+final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = BoatMenu()
+        app.setActivationPolicy(.accessory)
+        app.delegate = delegate
+        withExtendedLifetime(delegate) { app.run() }
+    }
+
+    private let root = NSMenu()
+    private var status: NSStatusItem!
+    private var account: Account?
+    private var fleet: Fleet?
+    private var inventory: Inventory?
+    private var errors = [String: String]()
+    private var loading = false
+    private var updated: Date?
+    private var timer: Timer?
+    private var tracking = false
+    private var stopping = Set<String>()
+    private var sizeMenus = [ObjectIdentifier: String]()
+    private var readingSize = Set<String>()
+    private var sizes = UserDefaults.standard.dictionary(forKey: "snapshotBytes") as? [String: Int64] ?? [:]
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let icon = NSImage(systemSymbolName: "sailboat.fill", accessibilityDescription: "Boat Menubar")
+        icon?.isTemplate = true
+        status.button?.image = icon
+        status.button?.toolTip = "Boat Menubar"
+        root.delegate = self
+        root.autoenablesItems = false
+        status.menu = root
+        drawMenu()
+        refresh()
+        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.refresh() }
+        }
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        if menu === root {
+            drawMenu()
+            tracking = true
+            if updated.map({ Date().timeIntervalSince($0) > 8 }) ?? true { refresh() }
+        } else if let id = sizeMenus[ObjectIdentifier(menu)], sizes[id] == nil {
+            loadSize(id, into: menu)
+        }
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        if menu === root { tracking = false }
+    }
+
+    @objc private func refresh() {
+        guard !loading else { return }
+        loading = true
+        Task {
+            async let a: Void = update("Account", assign: { self.account = $0 }) { try await Boat.read(["limits", "--all"]) }
+            async let f: Void = update("Sandboxes", assign: { self.fleet = $0 }) { try await Boat.read(["list", "--filter", "r"]) }
+            async let i: Void = update("Snapshots", assign: { self.inventory = $0 }) { try await Boat.read(["snapshots", "--limit", "1"]) }
+            _ = await (a, f, i)
+            loading = false
+            updated = Date()
+            // Keep a submenu under the pointer stable. Refresh its parent on
+            // the next open, except when the initial load is still on screen.
+            if !tracking || root.highlightedItem?.submenu == nil { drawMenu() }
+        }
+    }
+
+    private func update<T>(_ name: String, assign: @MainActor (T) -> Void,
+                           fetch: () async throws -> T) async {
+        do {
+            assign(try await fetch())
+            errors.removeValue(forKey: name)
+        } catch {
+            errors[name] = error.localizedDescription
+        }
+    }
+
+    @discardableResult
+    private func item(_ title: String, in menu: NSMenu, action: Selector? = nil,
+                      value: String? = nil, symbol: String? = nil) -> NSMenuItem {
+        let row = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        row.target = self
+        row.isEnabled = action != nil
+        row.representedObject = value
+        if let symbol { row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
+        menu.addItem(row)
+        return row
+    }
+
+    private func submenu(_ title: String, in parent: NSMenu, symbol: String? = nil) -> NSMenu {
+        let row = item(title, in: parent, symbol: symbol)
+        let menu = NSMenu(title: title)
+        menu.autoenablesItems = false
+        row.submenu = menu
+        row.isEnabled = true
+        return menu
+    }
+
+    private func heading(_ text: String, in menu: NSMenu) {
+        let row = item(text, in: menu)
+        row.attributedTitle = NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: 11, weight: .semibold),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ])
+    }
+
+    private func meter(_ title: String, _ used: Int, _ maximum: Int?) {
+        let row = item(title, in: root)
+        row.view = Meter(title, used: used, limit: maximum)
+    }
+
+    private func drawMenu() {
+        root.removeAllItems()
+        sizeMenus.removeAll()
+        if let account {
+            let balance = account.wallet?.balanceDollars?.formatted(.currency(code: "USD")) ?? "Unavailable"
+            heading("Wallet     " + balance, in: root)
+            if let seconds = account.last24hUsageSeconds {
+                item("Compute in 24h     " + (seconds / 3600).formatted(.number.precision(.fractionLength(1))) + " h", in: root)
+            }
+            root.addItem(.separator())
+            heading("Sandbox starts", in: root)
+            for (title, window) in [("Last 24 hours", account.starts.day), ("Last hour", account.starts.hour), ("Last minute", account.starts.minute)] {
+                meter(title, window.used, account.starts.unlimited == true ? nil : window.limit)
+            }
+            meter("Concurrent", account.activeSandboxes, account.maxActiveSandboxes)
+        } else {
+            placeholder("Account")
+        }
+        if let allowance = inventory?.allowance { meter("Saved snapshots", allowance.used, allowance.included) }
+        root.addItem(.separator())
+        heading("Running sandboxes", in: root)
+        if let fleet {
+            if fleet.sandboxes.isEmpty { item("No running sandboxes", in: root) }
+            for box in fleet.sandboxes {
+                let menu = submenu(box.name ?? box.id, in: root, symbol: "shippingbox")
+                item(box.id, in: menu, action: #selector(copyValue), value: box.id, symbol: "doc.on.doc")
+                if let node = box.subdomain {
+                    item(node, in: menu, action: #selector(copyValue), value: node, symbol: "doc.on.doc")
+                }
+                menu.addItem(.separator())
+                item("Open Desktop", in: menu, action: #selector(openDesktop), value: box.id, symbol: "display").isEnabled = box.desktopAvailable != false
+                item(stopping.contains(box.id) ? "Stopping…" : "Stop Sandbox…", in: menu,
+                     action: #selector(stop), value: box.id, symbol: "stop.circle").isEnabled = !stopping.contains(box.id)
+            }
+        } else { placeholder("Sandboxes") }
+        root.addItem(.separator())
+        let snapshots = submenu("Snapshots", in: root, symbol: "square.stack.3d.up")
+        if let inventory {
+            if inventory.snapshots.isEmpty { item("No saved snapshots", in: snapshots) }
+            for snap in inventory.snapshots {
+                let details = submenu(snap.name, in: snapshots)
+                if let id = snap.snapshotId {
+                    item(id, in: details, action: #selector(copyValue), value: id, symbol: "doc.on.doc")
+                    sizeMenus[ObjectIdentifier(details)] = snap.sizeBytes == nil ? id : nil
+                    details.delegate = self
+                }
+                let bytes = snap.sizeBytes ?? snap.snapshotId.flatMap { sizes[$0] }
+                item(sizeText(bytes), in: details).tag = 20
+                item("Machine   " + (snap.type ?? "Unavailable"), in: details)
+                item("Status   " + snap.status, in: details)
+            }
+        } else { item(errors["Snapshots"] == nil ? "Loading…" : "Unable to load snapshots", in: snapshots) }
+        for key in errors.keys.sorted() {
+            let row = item("\(key) refresh failed", in: root)
+            row.toolTip = errors[key]
+        }
+        root.addItem(.separator())
+        item("Refresh", in: root, action: #selector(refresh), symbol: "arrow.clockwise").keyEquivalent = "r"
+        item("Quit Boat Menubar", in: root, action: #selector(quit)).keyEquivalent = "q"
+    }
+
+    private func placeholder(_ key: String) {
+        item(errors[key] == nil ? "Loading \(key.lowercased())…" : "\(key) unavailable", in: root)
+    }
+
+    private func sizeText(_ bytes: Int64?) -> String {
+        "Size   " + (bytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "Unavailable")
+    }
+
+    private func loadSize(_ id: String, into menu: NSMenu) {
+        guard readingSize.insert(id).inserted else { return }
+        menu.item(withTag: 20)?.title = "Reading size…"
+        Task {
+            defer { readingSize.remove(id) }
+            let tree: SnapshotTree? = try? await Boat.read(["snapshot", "tree", id], timeout: 120)
+            if tree?.treeAvailable == true, let bytes = tree?.totalSizeBytes {
+                sizes[id] = bytes
+                UserDefaults.standard.set(sizes, forKey: "snapshotBytes")
+            }
+            menu.item(withTag: 20)?.title = sizeText(sizes[id])
+        }
+    }
+
+    @objc private func copyValue(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(value, forType: .string)
+    }
+
+    @objc private func openDesktop(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        Task {
+            do {
+                let desktop: Desktop = try await Boat.read(["desktop", id])
+                guard let url = desktop.desktopUrl, url.scheme == "https", NSWorkspace.shared.open(url) else {
+                    throw BoatError("Boat did not provide a usable desktop link.")
+                }
+            } catch { alert(error.localizedDescription) }
+        }
+    }
+
+    @objc private func stop(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String, !stopping.contains(id) else { return }
+        let prompt = NSAlert()
+        prompt.messageText = "Stop \(id)?"
+        prompt.informativeText = "Running processes will be interrupted."
+        prompt.addButton(withTitle: "Cancel")
+        prompt.addButton(withTitle: "Stop Sandbox")
+        NSApp.activate(ignoringOtherApps: true)
+        guard prompt.runModal() == .alertSecondButtonReturn else { return }
+        stopping.insert(id)
+        Task {
+            defer { stopping.remove(id); refresh() }
+            do { _ = try await Boat.run(["stop", id], timeout: 180) }
+            catch { alert(error.localizedDescription) }
+        }
+    }
+
+    private func alert(_ message: String) {
+        let prompt = NSAlert()
+        prompt.messageText = message
+        NSApp.activate(ignoringOtherApps: true)
+        prompt.runModal()
+    }
+    @objc private func quit() { NSApp.terminate(nil) }
+}

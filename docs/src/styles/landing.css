@@ -1,0 +1,69 @@
+:root {
+  color-scheme: dark;
+  --ink: #eff0f4;
+  --muted: #a3a6b0;
+  --line: #292b32;
+  font-family: "Geist Variable", Helvetica, sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #090a0d; color: var(--ink) }
+header, main, footer { max-width: 1280px; width: 90%; margin: 0 auto }
+header, footer { display: flex; align-items: center; gap: 20px; }
+header { height: 76px; justify-content: space-between; border-bottom: 1px solid var(--line) }
+a { color: inherit; text-decoration: none }
+a:focus-visible { outline: 2px solid #adbbff; outline-offset: 4px }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.045em; font-size: 19px }
+.navlink, footer { font: 12px/1.4 "IBM Plex Mono", ui-monospace, Menlo, monospace; color: var(--muted) }
+.navlink:hover, footer a:hover { color: white }
+.hero { display: grid; grid-template-columns: .95fr 1.05fr; gap: 5%; align-items: center; padding: clamp(50px,7vw,108px) 0 }
+.platform, .require, figcaption { font: 11px/1.6 "IBM Plex Mono", ui-monospace, Menlo, monospace }
+.platform { letter-spacing: .13em; color: #bbc4e5; display: flex; align-items: center; gap: 10px }
+.platform i { width: 7px; height: 7px; background: #7590ff }
+h1 { margin: 22px 0; font-size: clamp(58px,7.4vw,110px); letter-spacing: -.078em; line-height: .95; font-weight: 520 }
+h1 em { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.065em; color: #adbaff }
+.lede { color: #b0b3be; font-size: clamp(17px,1.5vw,21px); line-height: 1.5; max-width: 410px; margin: 0 0 30px }
+.primary { display: inline-flex; align-items: center; gap: 26px; background: #e5e9ff; color: #111839; font-weight: 600; padding: 13px 18px; font-size: 14px; border-radius: 4px }
+.primary:hover { background: white }
+.require { color: var(--muted); margin-top: 13px }
+.require span { color: #64719a; margin: 0 4px }
+figure { margin: 0 }
+.desktop { position: relative; isolation: isolate; overflow: hidden; border: 1px solid #364478; border-radius: 7px; height: 420px; background: linear-gradient(160deg,#121937,#243b8c 85%) }
+.desktop pre { position: absolute; bottom: -35px; left: -30px; margin: 0; z-index: -1; font: 14px/7px monospace; color: #83a1ff; user-select: none }
+.osbar { display: flex; align-items: center; justify-content: space-between; color: #cad1e8; background: #171e35; height: 33px; padding: 0 16px; font-size: 12px }
+.osright { display: flex; align-items: center; white-space: pre; font: 12px "IBM Plex Mono", ui-monospace, monospace }
+.osright img { height: 25px; margin-right: 10px }
+.menu { position: absolute; right: 15%; top: 37px; width: min(282px,85%); background: #1d202a; border: 1px solid #515663; border-radius: 10px; padding: 10px 13px; box-shadow: 0 12px 30px #04081366; font-size: 13px }
+.wallet, .machine, .meter { display: flex; align-items: center }
+.wallet { justify-content: space-between; padding: 5px 3px; font-weight: 600 }
+.wallet strong { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #ced6ff }
+.rule { height: 1px; background: #373a46; margin: 9px 0 }
+.menu small { display: block; color: #b2b7c9; font-size: 11px; margin: 6px 3px; font-weight: 600 }
+.meter { gap: 9px; padding: 5px 3px; font-size: 12px }
+.track { margin-left: auto; width: 48px; height: 4px; background: #454a5d; border-radius: 3px; overflow: hidden }
+.track i { display: block; height: 100%; background: #92a6ff }
+code { width: 54px; text-align: right; font-size: 11px }
+.machine { gap: 9px; padding: 6px 3px }
+.machine span { margin-left: auto; color: #969cac }
+.machine i { width: 6px; height: 6px; background: #73bca2; border-radius: 50% }
+figcaption { display: flex; gap: 13px; color: var(--muted); margin-top: 9px }
+figcaption span { color: #8599f1 }
+.features { display: grid; grid-template-columns: repeat(3,1fr); border-block: 1px solid var(--line) }
+article { padding: 30px 9% 32px 0 }
+article + article { padding-left: 9%; border-left: 1px solid var(--line) }
+.feature-icon { color: #9aafff; font: 22px/1 monospace }
+h2 { font-size: 20px; letter-spacing: -.04em; font-weight: 550; margin: 18px 0 8px }
+article p { max-width: 330px; margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px }
+footer { padding: 24px 0 36px }
+footer a { margin-left: auto }
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; gap: 34px }
+  h1 { font-size: clamp(62px,11vw,90px) }
+  .desktop { height: 375px }
+  .features { grid-template-columns: 1fr }
+  article, article + article { border-left: 0; padding: 22px 0 }
+  article + article { border-top: 1px solid var(--line) }
+  .feature-icon { float: right }
+  h2 { margin-top: 0 }
+}
+@media (max-width: 430px) { .menu { right: 6% } footer { gap: 12px; font-size: 10px } }

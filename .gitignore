@@ -1,0 +1,6 @@
+.vercel
+.env*
+.build/
+dist/
+.DS_Store
+tmp/
