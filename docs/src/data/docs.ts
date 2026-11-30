@@ -8,4 +8,7 @@ export const siteConfig = {
   accentColorDark: "#9eaaff"
 } as const;
 export const docCategories = ["Start", "Guides"] as const;
-export const primaryNav = [{ href: "/docs", label: "Docs" }];
+export const primaryNav = [
+  { href: "/docs", label: "Docs" },
+  { href: siteConfig.repoUrl, label: "GitHub", external: true }
+];

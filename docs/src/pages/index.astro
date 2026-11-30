@@ -2,6 +2,7 @@
 import "@fontsource-variable/space-grotesk/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "../styles/landing.css";
+import { primaryNav } from "../data/docs";
 const meters = [["Last 24 hours", 78, 200], ["Last hour", 25, 60], ["Last minute", 1, 12]] as const;
 const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 }, (_, x) => {
   const swell = 10 * Math.sin(x / 28) + 5 * Math.cos(x / 13 + y / 12);
@@ -19,7 +20,14 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
   <link rel="icon" href="/favicon.svg" />
 </head>
 <body>
-  <header><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="" />Boat Menubar</a><a class="navlink" href="/docs">Documentation ↗</a></header>
+  <header>
+    <a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="" />Boat Menubar</a>
+    <nav aria-label="Primary">
+      {primaryNav.map(({ href, label, external }) => (
+        <a class="navlink" href={href}>{label}{external && <span aria-hidden="true"> ↗</span>}</a>
+      ))}
+    </nav>
+  </header>
   <main>
     <section class="hero">
       <div class="intro">
