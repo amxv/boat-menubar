@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import Sparkle
 
 @main
@@ -44,9 +45,27 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         root.delegate = self
         root.autoenablesItems = false
         status.menu = root
+        enableLoginItemOnFirstLaunch()
         drawMenu()
         refresh()
         scheduleRefresh()
+    }
+
+    // Open at login by default, once. Later choices, in the menu or in
+    // System Settings, are left alone.
+    private func enableLoginItemOnFirstLaunch() {
+        guard !UserDefaults.standard.bool(forKey: "loginItemConfigured") else { return }
+        try? SMAppService.mainApp.register()
+        UserDefaults.standard.set(true, forKey: "loginItemConfigured")
+    }
+
+    @objc private func toggleOpenAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled { try service.unregister() } else { try service.register() }
+        } catch { alert(error.localizedDescription) }
+        if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        UserDefaults.standard.set(true, forKey: "loginItemConfigured")
     }
 
     private static func boatIcon() -> NSImage {
@@ -237,6 +256,7 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
             option.tag = seconds
             option.state = seconds == refreshInterval ? .on : .off
         }
+        item("Open at Login", in: root, action: #selector(toggleOpenAtLogin)).state = SMAppService.mainApp.status == .enabled ? .on : .off
         let check = item("Check for Updates…", in: root, action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)))
         check.target = updater
         check.isEnabled = updater.updater.canCheckForUpdates

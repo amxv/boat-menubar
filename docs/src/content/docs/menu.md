@@ -26,3 +26,7 @@ Every account operation uses the installed Boat CLI and its active billing scope
 ## App updates
 
 Sparkle checks for releases every six hours while Boat Menubar is running. It verifies the feed and update against the app’s embedded signing key, then relaunches with the update once the menu is closed and any sandbox stop finishes. Choose **Check for Updates…** to check immediately.
+
+## Open at login
+
+Boat Menubar adds itself to your login items on first launch, so it starts when you log in. Choose **Open at Login** to turn this off or back on. You can also manage it in System Settings > General > Login Items.
