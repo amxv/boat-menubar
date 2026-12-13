@@ -132,13 +132,17 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         guard !loading else { return }
         loading = true
         Task {
-            async let a: Void = update("Account", assign: { self.account = $0 }) { try await Boat.read(["limits", "--all"]) }
+            async let a: Void = update("Account", assign: { self.account = $0 }) {
+                let account: Account = try await Boat.read(["limits", "--all"])
+                guard account.sandboxBalanceDollars != nil else { throw BoatError("Boat returned an invalid sandbox balance.") }
+                return account
+            }
             async let f: Void = update("Sandboxes", assign: { self.fleet = $0 }) { try await Boat.read(["list", "--filter", "r"]) }
             async let i: Void = update("Snapshots", assign: { self.inventory = $0 }) { try await Boat.read(["snapshots", "--limit", "1"]) }
             _ = await (a, f, i)
-            let balance = account?.wallet?.balanceDollars?.formatted(.currency(code: "USD"))
+            let balance = account?.sandboxBalanceDollars?.formatted(.currency(code: "USD"))
             status.button?.title = " " + (balance ?? "–") + (errors["Account"] != nil && balance != nil ? " *" : "")
-            status.button?.toolTip = errors["Account"] == nil ? "Boat wallet balance" : "Wallet refresh failed. Showing the last available balance."
+            status.button?.toolTip = errors["Account"] == nil ? "Boat: left to run sandboxes" : "Sandbox balance refresh failed. Showing the last available balance."
             loading = false
             updated = Date()
             // Keep a submenu under the pointer stable. Refresh its parent on
@@ -195,8 +199,8 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         root.removeAllItems()
         sizeMenus.removeAll()
         if let account {
-            let balance = account.wallet?.balanceDollars?.formatted(.currency(code: "USD")) ?? "Unavailable"
-            heading("Wallet     " + balance, in: root)
+            let balance = account.sandboxBalanceDollars?.formatted(.currency(code: "USD")) ?? "Unavailable"
+            heading("Left to run sandboxes     " + balance, in: root)
             if let seconds = account.last24hUsageSeconds {
                 item("Compute in 24h     " + (seconds / 3600).formatted(.number.precision(.fractionLength(1))) + " h", in: root)
             }

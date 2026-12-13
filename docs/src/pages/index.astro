@@ -16,7 +16,7 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#090a0d" />
   <title>Boat Menubar | Boat for macOS</title>
-  <meta name="description" content="Your Boat wallet, rolling limits, and running sandboxes in the macOS menu bar." />
+  <meta name="description" content="Your remaining Boat sandbox balance, rolling limits, and running sandboxes in the macOS menu bar." />
   <link rel="icon" href="/favicon.svg" />
 </head>
 <body>
@@ -33,7 +33,7 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
       <div class="intro">
         <p class="platform"><i></i> MACOS UTILITY</p>
         <h1>Boat, in your<br /><em>menu bar.</em></h1>
-        <p class="lede">See your wallet balance in the menu bar. Click for start limits, running sandboxes, and saved snapshots.</p>
+        <p class="lede">See your remaining sandbox balance in the menu bar. Click for start limits, running sandboxes, and saved snapshots.</p>
         <div class="install"><code>curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash</code><button type="button" aria-label="Copy install command">Copy</button></div>
         <p class="require">macOS 13+ <span>/</span> Uses your Boat CLI login</p>
       </div>
@@ -42,7 +42,7 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
           <pre aria-hidden="true">{surface}</pre>
           <div class="osbar"><strong>Finder</strong><span class="osright"><img src="/favicon.svg" alt="" /> $24.80 &nbsp; 09:41</span></div>
           <div class="menu">
-            <div class="wallet"><span>Wallet</span><strong>$24.80</strong></div>
+            <div class="wallet"><span>Left to run sandboxes</span><strong>$24.80</strong></div>
             <div class="rule"></div><small>Sandbox starts</small>
             {meters.map(([name,used,limit]) => <div class="meter"><span>{name}</span><span class="track"><i style={`width:${100*used/limit}%`}></i></span><code>{used} / {limit}</code></div>)}
             <div class="rule"></div><small>Running sandboxes</small>
@@ -55,7 +55,7 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
       </figure>
     </section>
     <section class="features" aria-label="Menu features">
-      <article><i class="feature-icon">▥</i><h2>Rolling limits</h2><p>See starts per minute, hour, and day alongside your wallet and compute usage.</p></article>
+      <article><i class="feature-icon">▥</i><h2>Rolling limits</h2><p>See starts per minute, hour, and day alongside your remaining balance and compute usage.</p></article>
       <article><i class="feature-icon">▣</i><h2>Running sandboxes</h2><p>Copy an ID, open a desktop, or stop a machine from its own submenu.</p></article>
       <article><i class="feature-icon">▤</i><h2>Saved snapshots</h2><p>Inspect each restore point's size, machine type, and snapshot ID.</p></article>
     </section>

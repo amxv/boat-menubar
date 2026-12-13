@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: "Boat Menubar",
   strapline: "Boat for the macOS menu bar",
-  description: "See wallet balance, rolling start limits, running sandboxes, and saved snapshots from your Mac.",
+  description: "See remaining sandbox balance, rolling start limits, running sandboxes, and saved snapshots from your Mac.",
   repoUrl: "https://github.com/amxv/boat-menubar",
   faviconHref: "/favicon.svg",
   accentColor: "#263fa9",

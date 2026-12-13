@@ -12,10 +12,16 @@ struct Limit: Decodable {
 }
 
 struct Account: Decodable {
-    struct Wallet: Decodable { let balanceDollars: Double? }
     struct Starts: Decodable { let day, hour, minute: Limit; let unlimited: Bool? }
     let starts: Starts
-    let wallet: Wallet?
+    let creditBalanceSeconds: Double
+    let creditSecondsPerDollar: Double
+
+    var sandboxBalanceDollars: Double? {
+        guard creditSecondsPerDollar > 0 else { return nil }
+        let balance = creditBalanceSeconds / creditSecondsPerDollar
+        return balance.isFinite ? balance : nil
+    }
     let activeSandboxes: Int
     let maxActiveSandboxes: Int?
     let last24hUsageSeconds: Double?

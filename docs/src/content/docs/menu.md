@@ -7,7 +7,7 @@ category: Guides
 
 ## Account usage
 
-The menu bar shows your Boat balance in USD next to the sailboat. An asterisk marks a cached balance when the last refresh failed. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
+The menu bar shows your remaining sandbox compute balance in USD (plan credits plus wallet funds) next to the sailboat. An asterisk marks a cached balance when the last refresh failed. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
 
 The app fetches data at launch and every minute by default. Choose **Refresh Interval** to change the interval from 15 seconds to 15 minutes. Your choice persists across launches. Opening the menu also refreshes an overdue reading. Choose **Refresh** for another reading. Open the menu again to see the latest reading while a submenu was in use. A failed refresh leaves the previous values visible alongside an error.
 

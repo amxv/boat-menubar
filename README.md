@@ -1,9 +1,9 @@
 # Boat Menubar
 
-A native Swift and AppKit menu bar app for Boat on macOS 13+. See wallet balance, daily compute time, rolling start limits, active machines and saved snapshots. Copy sandbox or snapshot identifiers, open a desktop or stop a running sandbox from its submenu.
+A native Swift and AppKit menu bar app for Boat on macOS 13+. See remaining sandbox balance, daily compute time, rolling start limits, active machines and saved snapshots. Copy sandbox or snapshot identifiers, open a desktop or stop a running sandbox from its submenu.
 
 
-![Boat Menubar menu preview showing the wallet, start limits, and running sandboxes](assets/menu-preview.png)
+![Boat Menubar menu preview showing the sandbox balance, start limits, and running sandboxes](assets/menu-preview.png)
 Install the Boat CLI and run `boat login`. Install Boat Menubar on Intel or Apple silicon with:
 
 ```sh
