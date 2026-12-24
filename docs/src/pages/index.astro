@@ -33,14 +33,14 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
       <div class="intro">
         <p class="platform"><i></i> MACOS UTILITY</p>
         <h1>Boat, in your<br /><em>menu bar.</em></h1>
-        <p class="lede">See your remaining sandbox balance in the menu bar. Click for start limits, running sandboxes, and saved snapshots.</p>
+        <p class="lede">See your running sandbox count and remaining balance in the menu bar. Click for start limits, uptime and cost per sandbox, and saved snapshots.</p>
         <div class="install"><code>curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash</code><button type="button" aria-label="Copy install command">Copy</button></div>
         <p class="require">macOS 13+ <span>/</span> Uses your Boat CLI login</p>
       </div>
       <figure>
         <div class="desktop">
           <pre aria-hidden="true">{surface}</pre>
-          <div class="osbar"><strong>Finder</strong><span class="osright"><img src="/favicon.svg" alt="" /> $24.80 &nbsp; 09:41</span></div>
+          <div class="osbar"><strong>Finder</strong><span class="osright"><img src="/favicon.svg" alt="" /> 2 · $24.80 &nbsp; 09:41</span></div>
           <div class="menu">
             <div class="wallet"><span>Left to run sandboxes</span><strong>$24.80</strong></div>
             <div class="rule"></div><small>Sandbox starts</small>
@@ -56,7 +56,7 @@ const surface = Array.from({ length: 56 }, (_, y) => Array.from({ length: 175 },
     </section>
     <section class="features" aria-label="Menu features">
       <article><i class="feature-icon">▥</i><h2>Rolling limits</h2><p>See starts per minute, hour, and day alongside your remaining balance and compute usage.</p></article>
-      <article><i class="feature-icon">▣</i><h2>Running sandboxes</h2><p>Copy an ID, open a desktop, or stop a machine from its own submenu.</p></article>
+      <article><i class="feature-icon">▣</i><h2>Running sandboxes</h2><p>See each machine's type, uptime, and cost. Copy an ID, open a desktop, or stop it from its own submenu.</p></article>
       <article><i class="feature-icon">▤</i><h2>Saved snapshots</h2><p>Inspect each restore point's size, machine type, and snapshot ID.</p></article>
     </section>
   </main>

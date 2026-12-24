@@ -1,6 +1,6 @@
 # Boat Menubar
 
-A native Swift and AppKit menu bar app for Boat on macOS 13+. See remaining sandbox balance, daily compute time, rolling start limits, active machines and saved snapshots. Copy sandbox or snapshot identifiers, open a desktop or stop a running sandbox from its submenu.
+A native Swift and AppKit menu bar app for Boat on macOS 13+. See the number of running sandboxes and your remaining balance in the menu bar. Open the menu for daily compute time, rolling start limits, saved snapshots, and each running sandbox's machine type, uptime and cost. Copy sandbox or snapshot identifiers, open a desktop or stop a running sandbox from its submenu.
 
 
 ![Boat Menubar menu preview showing the sandbox balance, start limits, and running sandboxes](assets/menu-preview.png)
@@ -16,6 +16,8 @@ To build from source:
 ./scripts/build-app.sh
 open "dist/Boat Menubar.app"
 ```
+
+Run the tests with `swift test`.
 
 The app uses the local CLI session and requires no additional API key. The website and ZueDocs guides live under `docs/`.
 

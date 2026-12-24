@@ -29,8 +29,15 @@ struct Account: Decodable {
 
 struct Sandbox: Decodable {
     let id: String
-    let name, subdomain: String?
+    let name, subdomain, type, createdAt: String?
+    let vcpu, memoryGB: Double?
     let desktopAvailable: Bool?
+
+    /// Machine size, from whichever fields Boat returned.
+    var size: String? {
+        let parts = [type, vcpu.map { "\($0.formatted()) vCPU" }, memoryGB.map { "\($0.formatted()) GB" }].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 }
 struct Fleet: Decodable { let sandboxes: [Sandbox] }
 struct Snapshot: Decodable {

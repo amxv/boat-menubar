@@ -7,13 +7,19 @@ category: Guides
 
 ## Account usage
 
-The menu bar shows your remaining sandbox compute balance in USD (plan credits plus wallet funds) next to the sailboat. An asterisk marks a cached balance when the last refresh failed. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
+Next to the sailboat, the menu bar shows how many sandboxes are running, then your remaining sandbox compute balance in USD (plan credits plus wallet funds). An asterisk marks a cached value when the last refresh failed. A dash means Boat has not returned a value yet. Compute hours sum machine time in the last 24 hours. The three start meters show starts used and the plan limit in each rolling window. Concurrent counts active machines. Saved snapshots compares the number billed to your wallet with the number included.
 
 The app fetches data at launch and every minute by default. Choose **Refresh Interval** to change the interval from 15 seconds to 15 minutes. Your choice persists across launches. Opening the menu also refreshes an overdue reading. Choose **Refresh** for another reading. Open the menu again to see the latest reading while a submenu was in use. A failed refresh leaves the previous values visible alongside an error.
 
 ## Running sandboxes
 
-Hover over a sandbox name. Click the `bx_` ID or node subdomain to copy it. **Open Desktop** opens a fresh Boat desktop link in your default browser. **Stop Sandbox** asks for confirmation before sending the regular Boat stop command.
+Each sandbox shows its machine type, uptime and cost under its name. Long names are shortened in the middle. Point at one to see it in full.
+
+Uptime counts from the last time the sandbox started or resumed, not from when it was created. Boat does not report that moment, so the app finds it from Boat's usage meter, which pauses whenever a sandbox stops. It is accurate to a few seconds. The first reading of a sandbox that has been resumed can take a few seconds to appear.
+
+Cost covers the same run, at Boat's list price for the machine type. Your plan credits may cover it. Earlier runs of the sandbox are not included. If Boat has paused the meter or a reading fails, uptime and cost are left out of the row and the submenu shows **Unavailable**.
+
+Hover over a sandbox name for its vCPU count, memory, start time and hourly price. Click the `bx_` ID or node subdomain to copy it. **Open Desktop** opens a fresh Boat desktop link in your default browser. **Stop Sandbox** asks for confirmation before sending the regular Boat stop command.
 
 ## Saved snapshots
 

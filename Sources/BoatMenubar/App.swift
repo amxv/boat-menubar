@@ -19,6 +19,8 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
     private var fleet: Fleet?
     private var inventory: Inventory?
     private var errors = [String: String]()
+    private var uptimes = [String: Uptime]()
+    private var readingUptimes = false
     private var loading = false
     private var updated: Date?
     private var timer: Timer?
@@ -140,15 +142,56 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
             async let f: Void = update("Sandboxes", assign: { self.fleet = $0 }) { try await Boat.read(["list", "--filter", "r"]) }
             async let i: Void = update("Snapshots", assign: { self.inventory = $0 }) { try await Boat.read(["snapshots", "--limit", "1"]) }
             _ = await (a, f, i)
-            let balance = account?.sandboxBalanceDollars?.formatted(.currency(code: "USD"))
-            status.button?.title = " " + (balance ?? "–") + (errors["Account"] != nil && balance != nil ? " *" : "")
-            status.button?.toolTip = errors["Account"] == nil ? "Boat: left to run sandboxes" : "Sandbox balance refresh failed. Showing the last available balance."
+            drawStatus()
             loading = false
             updated = Date()
-            // Keep a submenu under the pointer stable. Refresh its parent on
-            // the next open, except when the initial load is still on screen.
-            if !tracking || root.highlightedItem?.submenu == nil { drawMenu() }
+            redrawIfIdle()
+            await readUptimes()
         }
+    }
+
+    private func drawStatus() {
+        func stale(_ key: String, _ value: String?) -> String {
+            (value ?? "–") + (errors[key] != nil && value != nil ? "*" : "")
+        }
+        let count = fleet?.sandboxes.count
+        let balance = account?.sandboxBalanceDollars?.formatted(.currency(code: "USD"))
+        status.button?.title = " " + stale("Sandboxes", count.map(String.init)) + " · " + stale("Account", balance)
+        status.button?.toolTip = [
+            count.map { "\($0) running \($0 == 1 ? "sandbox" : "sandboxes")" } ?? "Running sandboxes unavailable",
+            balance.map { "\($0) left to run sandboxes" } ?? "Sandbox balance unavailable",
+            errors["Account"] != nil || errors["Sandboxes"] != nil ? "* Refresh failed. Showing the last available value." : nil
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    // Keep a submenu under the pointer stable. Refresh its parent on
+    // the next open, except when the initial load is still on screen.
+    private func redrawIfIdle() {
+        if !tracking || root.highlightedItem?.submenu == nil { drawMenu() }
+    }
+
+    // Finding where a resumed sandbox's run began can take several readings,
+    // so the rest of the menu does not wait for it.
+    private func readUptimes() async {
+        guard !readingUptimes, errors["Sandboxes"] == nil, let boxes = fleet?.sandboxes else { return }
+        readingUptimes = true
+        let known = uptimes
+        uptimes = await withTaskGroup(of: (String, Uptime?).self) { group in
+            for box in boxes {
+                guard let earliest = known[box.id]?.start ?? box.createdAt.flatMap(Uptime.date) else { continue }
+                group.addTask {
+                    let uptime = try? await Uptime.read(earliest: earliest) { since in
+                        try await Boat.read(["usage", box.id, "--since", Uptime.text(iso: since)])
+                    }
+                    return (box.id, uptime)
+                }
+            }
+            var found = [String: Uptime]()
+            for await (id, uptime) in group { found[id] = uptime }
+            return found
+        }
+        readingUptimes = false
+        redrawIfIdle()
     }
 
     private func update<T>(_ name: String, assign: @MainActor (T) -> Void,
@@ -192,7 +235,21 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
 
     private func meter(_ title: String, _ used: Int, _ maximum: Int?) {
         let row = item(title, in: root)
-        row.view = Meter(title, used: used, limit: maximum)
+        row.attributedTitle = Meter.title(title, used: used, limit: maximum)
+        row.setAccessibilityTitle("\(title), \(used) of \(maximum.map(String.init) ?? "unlimited")")
+    }
+
+    // Name on the first line; machine type, uptime and cost below it.
+    private func sandboxTitle(_ name: String, _ box: Sandbox) -> NSAttributedString {
+        let title = NSMutableAttributedString(string: name, attributes: [.font: NSFont.menuFont(ofSize: 0)])
+        let details = [box.type, uptimes[box.id].map { "up " + $0.text() + " · " + $0.cost() }].compactMap { $0 }
+        if !details.isEmpty {
+            title.append(NSAttributedString(string: "\n" + details.joined(separator: " · "), attributes: [
+                .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular),
+                .foregroundColor: NSColor.secondaryLabelColor
+            ]))
+        }
+        return title
     }
 
     private func drawMenu() {
@@ -200,7 +257,7 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         sizeMenus.removeAll()
         if let account {
             let balance = account.sandboxBalanceDollars?.formatted(.currency(code: "USD")) ?? "Unavailable"
-            heading("Left to run sandboxes     " + balance, in: root)
+            item("Left to run sandboxes     " + balance, in: root)
             if let seconds = account.last24hUsageSeconds {
                 item("Compute in 24h     " + (seconds / 3600).formatted(.number.precision(.fractionLength(1))) + " h", in: root)
             }
@@ -219,11 +276,25 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         if let fleet {
             if fleet.sandboxes.isEmpty { item("No running sandboxes", in: root) }
             for box in fleet.sandboxes {
-                let menu = submenu(box.name ?? box.id, in: root, symbol: "shippingbox")
+                let name = box.name ?? box.id
+                // Shorten the plain title too: an open menu widens for it on
+                // a refresh and does not shrink back.
+                let short = name.count > 36 ? name.prefix(22) + "…" + name.suffix(13) : name
+                let menu = submenu(short, in: root, symbol: "shippingbox")
+                if let row = root.items.last {
+                    row.attributedTitle = sandboxTitle(short, box)
+                    row.toolTip = name
+                }
                 item(box.id, in: menu, action: #selector(copyValue), value: box.id, symbol: "doc.on.doc")
                 if let node = box.subdomain {
                     item(node, in: menu, action: #selector(copyValue), value: node, symbol: "doc.on.doc")
                 }
+                menu.addItem(.separator())
+                item("Size   " + (box.size ?? "Unavailable"), in: menu)
+                let uptime = uptimes[box.id]
+                let missing = readingUptimes ? "Reading…" : "Unavailable"
+                item("Uptime   " + (uptime.map { $0.text() + ", since " + $0.start.formatted(date: .abbreviated, time: .shortened) } ?? missing), in: menu)
+                item("Cost this run   " + (uptime.map { $0.cost() + " at " + $0.dollarsPerHour.formatted(.currency(code: "USD").precision(.fractionLength(2...4))) + " an hour" } ?? missing), in: menu)
                 menu.addItem(.separator())
                 item("Open Desktop", in: menu, action: #selector(openDesktop), value: box.id, symbol: "display").isEnabled = box.desktopAvailable != false
                 item(stopping.contains(box.id) ? "Stopping…" : "Stop Sandbox…", in: menu,
