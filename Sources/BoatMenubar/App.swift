@@ -156,7 +156,9 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         }
         let count = fleet?.sandboxes.count
         let balance = account?.sandboxBalanceDollars?.formatted(.currency(code: "USD"))
-        status.button?.title = " " + stale("Sandboxes", count.map(String.init)) + " · " + stale("Account", balance)
+        // Leave out a confirmed zero. An unknown or outdated count still shows.
+        let running = count == 0 && errors["Sandboxes"] == nil ? "" : stale("Sandboxes", count.map(String.init)) + " · "
+        status.button?.title = " " + running + stale("Account", balance)
         status.button?.toolTip = [
             count.map { "\($0) running \($0 == 1 ? "sandbox" : "sandboxes")" } ?? "Running sandboxes unavailable",
             balance.map { "\($0) left to run sandboxes" } ?? "Sandbox balance unavailable",
@@ -283,7 +285,10 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
                 let menu = submenu(short, in: root, symbol: "shippingbox")
                 if let row = root.items.last {
                     row.attributedTitle = sandboxTitle(short, box)
-                    row.toolTip = name
+                }
+                // Not a tooltip: AppKit keeps one up over the open submenu.
+                if short != name {
+                    item(name, in: menu, action: #selector(copyValue), value: name, symbol: "doc.on.doc")
                 }
                 item(box.id, in: menu, action: #selector(copyValue), value: box.id, symbol: "doc.on.doc")
                 if let node = box.subdomain {
