@@ -3,14 +3,14 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
 --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
   <channel><title>Boat Menubar updates</title>
     <item>
-      <title>Boat Menubar 0.4.0</title>
-      <sparkle:version>5</sparkle:version>
-      <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+      <title>Boat Menubar 0.4.1</title>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.4.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://boat-menubar.ashray.xyz/releases/Boat-Menubar-0.4.0.tgz" length="1130452" type="application/octet-stream" sparkle:edSignature="+HmC3e5RdMVLPKmi2yRRgkuwcteA/nH5BLINGL3fjGf7JgKcxFp+LCSFLoDCwFvbJ5/enTSYf1CGkhhiO68lDg=="></enclosure>
+      <enclosure url="https://boat-menubar.ashray.xyz/releases/Boat-Menubar-0.4.1.tgz" length="1131394" type="application/octet-stream" sparkle:edSignature="rInqDalakQ5MK1snkTGEymi88u2d6/q828BFKlgjK0CgyMlg199ut7qx5f/ztH6AOqOD3ecfP55IDq4Wb1GNBg=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ydgGPcze+/8PBnGA/oE3mKBDh42501an+qOc6++s3cdWhVujHkUpEJLzqYAKvdHgre9jgHCXGWeDmK7N7IAYAQ==
+edSignature: gl7TUUnqzlcJO7thf62rxUkQuUCv4ZTnYbAO/bZ6XfX0ujNktdUTvLAKJDU8gyTON4zk9ypk3jcyhSFXAq0LCg==
 length: 952
 -->
