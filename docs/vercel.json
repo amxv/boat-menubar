@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/releases/appcast.xml",
+      "destination": "https://github.com/amxv/boat-menubar/releases/latest/download/appcast.xml",
+      "permanent": false
+    }
+  ]
+}

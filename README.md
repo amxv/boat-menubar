@@ -25,4 +25,9 @@ The app uses the local CLI session and requires no additional API key. The websi
 
 ## Publishing a release
 
-Increase both bundle versions in `Resources/Info.plist`, build the app, and run `scripts/package-release.sh` with `SPARKLE_BIN` pointing to the matching Sparkle release’s bin directory. The packaging script uses the maintainer’s Ed25519 signing key at `~/.config/boat-menubar-release/ed25519` (override with `BOAT_MENUBAR_SIGNING_KEY`). Deploy the resulting `docs/public/releases` files together and attach the versioned tarball and checksum to the matching GitHub release.
+Increase both bundle versions in `Resources/Info.plist`, add a section to `CHANGELOG.md`, then push the commit and its `vX.Y.Z` tag. GitHub Actions runs `scripts/release-mac.sh`, which builds, signs, tests and publishes the archive, its checksum and the Sparkle feed as one GitHub release. If no Mac runner starts, run `scripts/release-mac.sh X.Y.Z` on a Mac that has both keys. Installed apps read `https://boat-menubar.ashray.xyz/releases/appcast.xml`, which redirects to the feed of the latest release. Run `vercel deploy --prod` here when the website or the installer changes.
+
+A release is signed twice, and neither key may ever be replaced:
+
+- The certificate in `signing/` is the app's identity for macOS. Its key is the `MACOS_SIGNING_KEY_BASE64` Actions secret and the Keychain item `amxv/boat-menubar release signing key`.
+- Sparkle's Ed25519 key signs the feed and the archive; installed apps accept nothing else. It is `~/.config/boat-menubar-release/ed25519` on the maintainer's Mac and the `SPARKLE_ED25519_KEY` secret of the `release` environment, which only `v*` tags can use.

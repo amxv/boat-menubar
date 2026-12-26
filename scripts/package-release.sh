@@ -1,30 +1,29 @@
 #!/bin/bash
+# Packs "dist/Boat Menubar.app" the way users download it: the archive, its checksum, and the Sparkle
+# feed, both signed with the Ed25519 key the installed apps trust.
+#   scripts/package-release.sh OUTPUT_DIR ED25519_KEY_FILE
 set -euo pipefail
+[[ $# -eq 2 ]] || { sed -n '4p' "$0" >&2; exit 2; }
+out=$(cd "$1" && pwd)
+key=$2
 cd "$(dirname "$0")/.."
-: "${SPARKLE_BIN:?Set SPARKLE_BIN to the matching Sparkle release bin directory}"
+# From the same Sparkle download the app is built with.
+sign_update=.build/artifacts/boat-menubar/Sparkle/bin/sign_update
+[[ -x "$sign_update" ]] || sign_update=$(find .build/artifacts -path '*/Sparkle/bin/sign_update' | head -1)
 app="dist/Boat Menubar.app"
-plist="$app/Contents/Info.plist"
-get() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
+get() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist"; }
 version=$(get CFBundleShortVersionString)
 build=$(get CFBundleVersion)
-key="${BOAT_MENUBAR_SIGNING_KEY:-$HOME/.config/boat-menubar-release/ed25519}"
-[[ -r "$key" ]] || { echo "Release signing key missing at $key" >&2; exit 1; }
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[0-9]+$ ]]
-public_key=$(swift scripts/release-key.swift "$key")
-[[ "$public_key" == "$(get SUPublicEDKey)" ]] || { echo "Signing key does not match app." >&2; exit 1; }
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[0-9]+$ ]] || { echo "Bad version in $app." >&2; exit 1; }
+[[ "$(swift scripts/release-key.swift "$key")" == "$(get SUPublicEDKey)" ]] || { echo "Signing key does not match app." >&2; exit 1; }
 codesign --verify --deep --strict "$app"
-out=docs/public/releases
-mkdir -p "$out"
 archive="Boat-Menubar-$version.tgz"
-[[ ! -e "$out/$archive" ]] || { echo "The versioned archive already exists." >&2; exit 1; }
-stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
-COPYFILE_DISABLE=1 tar -czf "$stage/$archive" -C dist "Boat Menubar.app"
-(cd "$stage" && shasum -a 256 "$archive" > "$archive.sha256")
-signature=$("$SPARKLE_BIN/sign_update" --ed-key-file "$key" -p "$stage/$archive")
-"$SPARKLE_BIN/sign_update" --ed-key-file "$key" --verify "$stage/$archive" "$signature"
-length=$(stat -f %z "$stage/$archive")
-cat > "$stage/appcast.xml" <<XML
+COPYFILE_DISABLE=1 tar --uid 0 --gid 0 -czf "$out/$archive" -C dist "Boat Menubar.app"
+(cd "$out" && shasum -a 256 "$archive" >"$archive.sha256")
+signature=$("$sign_update" --ed-key-file "$key" -p "$out/$archive")
+"$sign_update" --ed-key-file "$key" --verify "$out/$archive" "$signature"
+length=$(stat -f %z "$out/$archive")
+cat >"$out/appcast.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel><title>Boat Menubar updates</title>
@@ -33,11 +32,10 @@ cat > "$stage/appcast.xml" <<XML
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://boat-menubar.ashray.xyz/releases/$archive" length="$length" type="application/octet-stream" sparkle:edSignature="$signature"/>
+      <enclosure url="${BOAT_MENUBAR_DOWNLOAD_BASE:-https://github.com/amxv/boat-menubar/releases/download/v$version}/$archive" length="$length" type="application/octet-stream" sparkle:edSignature="$signature"/>
     </item>
   </channel>
 </rss>
 XML
-"$SPARKLE_BIN/sign_update" --ed-key-file "$key" "$stage/appcast.xml"
-echo "$version" > "$stage/current"
-mv "$stage/$archive" "$stage/$archive.sha256" "$stage/appcast.xml" "$stage/current" "$out/"
+"$sign_update" --ed-key-file "$key" "$out/appcast.xml"
+"$sign_update" --ed-key-file "$key" --verify "$out/appcast.xml"

@@ -13,7 +13,7 @@ On macOS 13 or later, run this command in Terminal.
 curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash
 ```
 
-The installer downloads the universal release, verifies its SHA-256 checksum and app signature, installs it in `~/Applications`, and opens it. It works on Intel and Apple silicon Macs without sudo or GitHub credentials. You can [inspect the installer](/install.sh) first.
+The installer downloads the universal release, verifies its SHA-256 checksum and Boat Menubar's signing certificate, installs it in `~/Applications`, and opens it. It works on Intel and Apple silicon Macs without sudo or GitHub credentials. You can [inspect the installer](/install.sh) first.
 
 ## Connect Boat
 
