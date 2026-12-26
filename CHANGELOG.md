@@ -2,9 +2,16 @@
 
 `scripts/release-mac.sh` publishes each section as the notes of its GitHub release.
 
-## Unreleased
+## 0.4.3
 
+- Nothing looks or works differently. Boat Menubar is now built with a newer compiler (Swift 6.4.4), with stricter checks that background work can only change the menu safely.
 - Apple silicon only. Boat Menubar on an Intel Mac stays on 0.4.2, keeps working and is not offered newer versions.
+
+Installed copies update themselves. Not notarized (no Apple Developer ID). Install with:
+
+```sh
+curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash
+```
 
 ## 0.4.2
 
