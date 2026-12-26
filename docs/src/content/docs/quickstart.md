@@ -28,7 +28,7 @@ The app discovers Boat in `~/.local/bin`, Homebrew's bin directory, or its proce
 
 ## Build from source
 
-Install the Xcode Command Line Tools with Swift 5.9 or newer. They need an Apple silicon Mac.
+Install Xcode 27.3 or its Command Line Tools (Swift 6.4.4). They need an Apple silicon Mac.
 
 ```sh
 gh repo clone amxv/boat-menubar

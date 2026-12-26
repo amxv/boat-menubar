@@ -70,7 +70,9 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         UserDefaults.standard.set(true, forKey: "loginItemConfigured")
     }
 
-    private static func boatIcon() -> NSImage {
+    // Nonisolated because AppKit may call the drawing closure on any thread, and one made on the
+    // main actor would crash there.
+    private nonisolated static func boatIcon() -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 16), flipped: false) { _ in
             NSColor.black.setFill()
             let shape = NSBezierPath()
@@ -213,7 +215,11 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         row.target = self
         row.isEnabled = action != nil
         row.representedObject = value
-        if let symbol { row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
+        if let symbol {
+            row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            // macOS 27 hides menu icons unless an app asks for them. Here they would indent only some rows.
+            if #available(macOS 27, *) { row.preferredImageVisibility = .hidden }
+        }
         menu.addItem(row)
         return row
     }
