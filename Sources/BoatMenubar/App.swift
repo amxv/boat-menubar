@@ -215,11 +215,7 @@ final class BoatMenu: NSObject, NSApplicationDelegate, NSMenuDelegate, SPUUpdate
         row.target = self
         row.isEnabled = action != nil
         row.representedObject = value
-        if let symbol {
-            row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-            // macOS 27 hides menu icons unless an app asks for them. Here they would indent only some rows.
-            if #available(macOS 27, *) { row.preferredImageVisibility = .hidden }
-        }
+        if let symbol { row.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) }
         menu.addItem(row)
         return row
     }

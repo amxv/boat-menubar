@@ -8,11 +8,16 @@ app="dist/Boat Menubar.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
 flags=(--disable-keychain --disable-netrc -c release --triple arm64-apple-macosx13.0 -Xlinker -rpath -Xlinker '@executable_path/../Frameworks')
+# Swift 6.4's package build records the oldest supported macOS as the SDK, which gives the app an old
+# look (swift-package-manager issue 10696). Naming the SDK for the linker records the real one.
+flags+=(-Xswiftc -Xclang-linker -Xswiftc -isysroot -Xswiftc -Xclang-linker -Xswiftc "$(xcrun --sdk macosx --show-sdk-path)")
 swift build "${flags[@]}"
 products=$(swift build "${flags[@]}" --show-bin-path)
 cp "$products/BoatMenubar" "$app/Contents/MacOS/BoatMenubar"
 # Debug records name the folders of the computer that built it.
 strip -S -x "$app/Contents/MacOS/BoatMenubar"
+sdk=$(vtool -show-build "$app/Contents/MacOS/BoatMenubar" | awk '$1 == "sdk" { print $2 }')
+[[ "$sdk" == "$(xcrun --sdk macosx --show-sdk-version)" ]] || { echo "the app records macOS SDK $sdk, not the one it was built with" >&2; exit 1; }
 ditto "$products/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
 install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
 if [[ -n "${MACOS_SIGNING_KEY:-}" ]]; then
