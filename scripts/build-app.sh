@@ -15,6 +15,8 @@ for arch in arm64 x86_64; do
   binaries+=("$products/BoatMenubar")
 done
 lipo -create "${binaries[@]}" -output "$app/Contents/MacOS/BoatMenubar"
+# Debug records name the folders of the computer that built it.
+strip -S -x "$app/Contents/MacOS/BoatMenubar"
 ditto "$products/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
 install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
 if [[ -n "${MACOS_SIGNING_KEY:-}" ]]; then
