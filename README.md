@@ -4,7 +4,7 @@ A native Swift and AppKit menu bar app for Boat on macOS 13+. See the number of 
 
 
 ![Boat Menubar menu preview showing the sandbox balance, start limits, and running sandboxes](assets/menu-preview.png)
-Install the Boat CLI and run `boat login`. Install Boat Menubar on Intel or Apple silicon with:
+Install the Boat CLI and run `boat login`. On an Apple silicon Mac, install Boat Menubar with:
 
 ```sh
 curl -fsSL https://boat-menubar.ashray.xyz/install.sh | bash

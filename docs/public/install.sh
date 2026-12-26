@@ -14,6 +14,9 @@ install_boat_menubar() (
   [[ "$(uname -s)" == Darwin ]] || die "macOS is required."
   [[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 13 ]] || die "macOS 13 or later is required."
 
+  # 1 on Apple silicon, also in a terminal that runs under Rosetta.
+  [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]] || die "An Apple silicon Mac is required. Intel Macs stay on version 0.4.2."
+
   local repo=https://github.com/amxv/boat-menubar base version asset stage apps destination lock identifier old_pid
   local protocols='=https'
   local locked=0 backed_up=0

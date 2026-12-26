@@ -2,6 +2,10 @@
 
 `scripts/release-mac.sh` publishes each section as the notes of its GitHub release.
 
+## Unreleased
+
+- Apple silicon only. Boat Menubar on an Intel Mac stays on 0.4.2, keeps working and is not offered newer versions.
+
 ## 0.4.2
 
 - Boat Menubar is now signed with its own certificate, which stays the same in every release, so macOS sees each update as the same app. This one update changes the signature, so macOS may ask you to approve something, such as Open at Login, one more time.

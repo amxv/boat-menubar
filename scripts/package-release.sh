@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 sign_update=.build/artifacts/boat-menubar/Sparkle/bin/sign_update
 [[ -x "$sign_update" ]] || sign_update=$(find .build/artifacts -path '*/Sparkle/bin/sign_update' | head -1)
 app="dist/Boat Menubar.app"
+[[ "$(lipo -archs "$app/Contents/MacOS/BoatMenubar")" == arm64 ]] || { echo "$app is not an Apple silicon build." >&2; exit 1; }
 get() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist"; }
 version=$(get CFBundleShortVersionString)
 build=$(get CFBundleVersion)
@@ -32,6 +33,8 @@ cat >"$out/appcast.xml" <<XML
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <!-- Universal releases, up to 0.4.2, skip this item on Intel Macs. -->
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
       <enclosure url="${BOAT_MENUBAR_DOWNLOAD_BASE:-https://github.com/amxv/boat-menubar/releases/download/v$version}/$archive" length="$length" type="application/octet-stream" sparkle:edSignature="$signature"/>
     </item>
   </channel>

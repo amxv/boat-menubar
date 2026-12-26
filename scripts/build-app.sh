@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "dist/Boat Menubar.app" for Apple silicon and Intel.
+# Builds "dist/Boat Menubar.app" for Apple silicon.
 # With MACOS_SIGNING_KEY (a PEM file) it signs with the release certificate in signing/, so macOS sees
 # every release as the same app. Without it the build is ad-hoc signed and for local development only.
 set -euo pipefail
@@ -7,14 +7,10 @@ cd "$(dirname "$0")/.."
 app="dist/Boat Menubar.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
-binaries=()
-for arch in arm64 x86_64; do
-  flags=(--disable-keychain --disable-netrc -c release --triple "$arch-apple-macosx13.0" -Xlinker -rpath -Xlinker '@executable_path/../Frameworks')
-  swift build "${flags[@]}"
-  products=$(swift build "${flags[@]}" --show-bin-path)
-  binaries+=("$products/BoatMenubar")
-done
-lipo -create "${binaries[@]}" -output "$app/Contents/MacOS/BoatMenubar"
+flags=(--disable-keychain --disable-netrc -c release --triple arm64-apple-macosx13.0 -Xlinker -rpath -Xlinker '@executable_path/../Frameworks')
+swift build "${flags[@]}"
+products=$(swift build "${flags[@]}" --show-bin-path)
+cp "$products/BoatMenubar" "$app/Contents/MacOS/BoatMenubar"
 # Debug records name the folders of the computer that built it.
 strip -S -x "$app/Contents/MacOS/BoatMenubar"
 ditto "$products/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
